@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#09080f">
+    <title>FitPro — Дневник тренировок</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Фон зала с неоновой фиолетовой подсветкой (по фото 2) -->
+    <div class="gym-bg" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <!-- Левое боковое меню (ПК / планшет — как на фото 3) -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="icon.svg" alt="FitPro" class="brand-emblem">
+                <span>FitPro</span>
+            </div>
+
+            <nav class="side-nav">
+                <button type="button" class="side-btn active" data-tab="home">
+                    <span class="ico">🏠</span><span>Главная</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="workout">
+                    <span class="ico">💪</span><span>Тренировка</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="boost">
+                    <span class="ico">🚀</span><span>Прокачка веса</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="schedule">
+                    <span class="ico">📅</span><span>Расписание</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="progress">
+                    <span class="ico">📈</span><span>Календарь</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="summary">
+                    <span class="ico">🏆</span><span>Итоги</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="profile-side-btn" id="profile-open-side">
+                    <img id="avatar-side-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Arnold_Schwarzenegger_1974.jpg?width=256" alt="Атлет" class="athlete-avatar">
+                    <div class="profile-side-meta">
+                        <strong id="athlete-name-side">Мой профиль</strong>
+                        <span>⚖️ Вес: <b id="bw-side-val">60 кг</b></span>
+                    </div>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Основная область -->
+        <div class="main-wrap">
+            <!-- Верхняя полоса -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="mobile-brand">
+                        <img src="icon.svg" alt="FitPro" class="brand-emblem sm">
+                        <strong>FitPro</strong>
+                    </div>
+                    <span class="today-date" id="topbar-date">Сегодня</span>
+                </div>
+
+                <div class="topbar-right">
+                    <button type="button" class="bw-chip" id="bw-open-top">
+                        ⚖️ Свой вес: <strong id="bw-top-val">60 кг</strong>
+                    </button>
+                    <button type="button" class="avatar-top-btn" id="avatar-open-top" title="Профиль и выбор аватарки спортсмена">
+                        <img id="avatar-top-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Arnold_Schwarzenegger_1974.jpg?width=256" alt="Атлет" class="athlete-avatar">
+                    </button>
+                </div>
+            </header>
+
+            <main class="content">
+
+                <!-- ============ 1. ГЛАВНАЯ (Насыщенный дашборд FitPro) ============ -->
+                <section id="tab-home" class="tab-pane active">
+                    <!-- Верхний комбинированный ряд (как на фото 3, вариант 6) -->
+                    <div class="dashboard-grid">
+                        <!-- Круговой прогресс недели -->
+                        <div class="card ring-card">
+                            <div class="ring-wrap">
+                                <svg viewBox="0 0 120 120" class="ring-svg">
+                                    <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                                    <circle cx="60" cy="60" r="50" class="ring-fill" id="week-ring-fill" stroke-dasharray="314" stroke-dashoffset="314"/>
+                                </svg>
+                                <div class="ring-text">
+                                    <strong id="week-ring-pct">0%</strong>
+                                    <span>неделя</span>
+                                </div>
+                            </div>
+                            <div class="ring-meta">
+                                <h3>Цель на неделю</h3>
+                                <p id="week-ring-sub">0 / 4 тренировок</p>
+                                <button type="button" class="btn-soft" data-goto="summary">Открыть отчёт →</button>
+                            </div>
+                        </div>
+
+                        <!-- Главный баннер -->
+                        <div class="card hero-card">
+                            <div class="hero-overlay">
+                                <div class="hero-tag">ТВОЙ ФИТНЕС • ТВОИ ПРАВИЛА</div>
+                                <h2>Двигайся к цели.<br><span>Сильнее каждый день.</span></h2>
+                                <p id="hero-tip">Записывай рабочие веса и повторения — система автоматически считает силу в % от твоего веса и отслеживает рекорды.</p>
+                                <div class="hero-actions">
+                                    <button type="button" class="btn-purple" data-goto="workout">Начать тренировку →</button>
+                                    <button type="button" class="btn-outline" data-goto="schedule">План недели</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ближайшая тренировка -->
+                        <div class="card next-card">
+                            <div>
+                                <div class="row-between">
+                                    <span class="eyebrow">По плану сегодня</span>
+                                    <span class="badge-purple" id="home-day-badge">Пн</span>
+                                </div>
+                                <h3 id="home-plan-title" style="margin: 8px 0 4px;">—</h3>
+                                <p class="muted" id="home-plan-exs">—</p>
+                            </div>
+                            <div class="home-quick-stats">
+                                <div><strong id="home-today-sets">0</strong><span>подходов сегодня</span></div>
+                                <div><strong id="home-best-ratio">—</strong><span>лучший индекс</span></div>
+                            </div>
+                            <button type="button" class="btn-soft full-w" data-goto="workout">Перейти к упражнениям →</button>
+                        </div>
+                    </div>
+
+                    <!-- Ряд 2: Ключевые показатели (4 плитки статистики) -->
+                    <div class="home-stats-strip">
+                        <div class="stat-box">
+                            <span class="stat-ico">🔥</span>
+                            <div>
+                                <strong id="st-total-workouts">0</strong>
+                                <span>тренировочных дней</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-ico">📊</span>
+                            <div>
+                                <strong id="st-week-sets">0</strong>
+                                <span>подходов за неделю</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-ico">🏋️</span>
+                            <div>
+                                <strong id="st-week-tonnage">0 кг</strong>
+                                <span>тоннаж за неделю</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-ico">⚖️</span>
+                            <div>
+                                <strong id="st-bodyweight">60 кг</strong>
+                                <span>собственный вес</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ряд 3: Быстрые карточки разделов (как на фото 3, вариант 5 — Сетка карточек) -->
+                    <div class="nav-cards-grid">
+                        <button type="button" class="nav-feature-card" data-goto="workout">
+                            <div class="nf-icon">💪</div>
+                            <div class="nf-body">
+                                <strong>Тренировка и техника</strong>
+                                <span>Слева — как делать, справа — какие мышцы качаются</span>
+                            </div>
+                            <span class="nf-arrow">→</span>
+                        </button>
+
+                        <button type="button" class="nav-feature-card" data-goto="boost">
+                            <div class="nf-icon">🚀</div>
+                            <div class="nf-body">
+                                <strong>План прокачки веса</strong>
+                                <span>Как поднялся вес и пошаговая схема выхода на новый рекорд</span>
+                            </div>
+                            <span class="nf-arrow">→</span>
+                        </button>
+
+                        <button type="button" class="nav-feature-card" data-goto="schedule">
+                            <div class="nf-icon">📅</div>
+                            <div class="nf-body">
+                                <strong>Расписание по дням</strong>
+                                <span>Готовый сплит Пн–Вс с быстрой настройкой под себя</span>
+                            </div>
+                            <span class="nf-arrow">→</span>
+                        </button>
+
+                        <button type="button" class="nav-feature-card" data-goto="summary">
+                            <div class="nf-icon">🏆</div>
+                            <div class="nf-body">
+                                <strong>Итоги: Неделя • Месяц • Год</strong>
+                                <span>Таблица возрастания весов и личная подпись отчёта</span>
+                            </div>
+                            <span class="nf-arrow">→</span>
+                        </button>
+                    </div>
+
+                    <!-- Ряд 4: Силовой паспорт (Отношение рабочих весов к собственному весу) -->
+                    <div class="card">
+                        <div class="row-between" style="margin-bottom:12px;flex-wrap:wrap;">
+                            <div>
+                                <h2>⚡ Силовые показатели к своему весу</h2>
+                                <p class="muted">Сравнение твоих лучших результатов с собственным весом (<span id="passport-bw-lbl">60</span> кг)</p>
+                            </div>
+                            <button type="button" class="btn-outline sm" id="passport-bw-btn">Изменить свой вес</button>
+                        </div>
+                        <div id="strength-passport-grid" class="passport-grid"></div>
+                    </div>
+
+                    <!-- Ряд 5: Последние подходы -->
+                    <div class="card">
+                        <div class="row-between" style="margin-bottom:12px;">
+                            <h2>Последние записанные подходы</h2>
+                            <button type="button" class="link-btn" data-goto="progress">Открыть календарь →</button>
+                        </div>
+                        <div id="home-recent-list"></div>
+                    </div>
+                </section>
+
+                <!-- ============ 2. ТРЕНИРОВКА (Запись + Анатомическая техника + Сила к весу) ============ -->
+                <section id="tab-workout" class="tab-pane">
+                    <!-- Быстрый выбор упражнений из плана на сегодня -->
+                    <div class="card compact-plan-card">
+                        <div class="row-between">
+                            <div>
+                                <span class="eyebrow">План на сегодня</span>
+                                <h3 id="wk-plan-title">—</h3>
+                            </div>
+                            <span class="badge-purple" id="wk-today-count">0 записей</span>
+                        </div>
+                        <div id="wk-plan-chips" class="chips-row"></div>
+                    </div>
+
+                    <!-- Форма записи -->
+                    <div class="card">
+                        <h2>Записать упражнение</h2>
+                        <label class="field-lbl" for="ex-select">Выбери упражнение</label>
+                        <select id="ex-select"></select>
+
+                        <!-- Блок анатомической иллюстрации + мышцы + техника (как на фото 1) -->
+                        <div id="exercise-guide" class="exercise-guide"></div>
+
+                        <!-- Раздельные поля: Вес, Подходы (заходы), Повторения, Время (сек) -->
+                        <div class="inputs-grid">
+                            <div class="input-box">
+                                <label for="in-weight">Вес снаряда, кг <small>(0 = свой)</small></label>
+                                <input type="number" id="in-weight" step="0.5" min="0" inputmode="decimal" placeholder="Например: 80">
+                            </div>
+
+                            <div class="input-box">
+                                <label for="in-sets">Подходы (заходы)</label>
+                                <div class="stepper">
+                                    <button type="button" data-step="-1" data-target="in-sets">−</button>
+                                    <input type="number" id="in-sets" value="3" min="1" inputmode="numeric">
+                                    <button type="button" data-step="1" data-target="in-sets">+</button>
+                                </div>
+                            </div>
+
+                            <div class="input-box">
+                                <label for="in-reps">Повторения</label>
+                                <div class="stepper">
+                                    <button type="button" data-step="-1" data-target="in-reps">−</button>
+                                    <input type="number" id="in-reps" value="10" min="0" inputmode="numeric">
+                                    <button type="button" data-step="1" data-target="in-reps">+</button>
+                                </div>
+                            </div>
+
+                            <div class="input-box">
+                                <label for="in-time">Время, сек <small>(отдельно)</small></label>
+                                <input type="number" id="in-time" min="0" inputmode="numeric" placeholder="0 (планка/кардио)">
+                            </div>
+                        </div>
+
+                        <!-- Автоматическая дата -->
+                        <div class="auto-date-bar">
+                            <span>📅 <strong id="auto-date-text"></strong> <small>(выставлена автоматически)</small></span>
+                            <button type="button" class="link-btn" id="toggle-date-btn">другая дата</button>
+                            <input type="date" id="in-date" class="hidden">
+                        </div>
+
+                        <!-- Автоматический встроенный расчёт силы относительно веса тела и прошлого результата -->
+                        <div id="strength-live-box" class="strength-live-box"></div>
+
+                        <div class="workout-btn-row">
+                            <button type="button" class="btn-purple full" id="save-record-btn">Сохранить результат</button>
+                            <button type="button" class="btn-soft" id="open-boost-for-ex" style="margin-top:10px;width:100%;">🚀 Открыть план прокачки этого упражнения →</button>
+                        </div>
+                    </div>
+
+                    <!-- Записи за сегодня -->
+                    <div class="card">
+                        <h2>Выполнено за выбранный день</h2>
+                        <div id="today-records-list"></div>
+                    </div>
+                </section>
+
+                <!-- ============ 2.5 ПРОКАЧКА ВЕСА (Новая вкладка слева: динамика роста + как прокачать вес) ============ -->
+                <section id="tab-boost" class="tab-pane">
+                    <div class="card">
+                        <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                            <div>
+                                <h2>🚀 План прокачки рабочего веса</h2>
+                                <p class="muted">Как поднимался твой результат и персональная схема выхода на новый вес с учётом твоей массы тела</p>
+                            </div>
+                            <span class="badge-purple" id="boost-bw-pill">Твой вес: 60 кг</span>
+                        </div>
+
+                        <label class="field-lbl" for="boost-ex-select">Выбери упражнение для прокачки</label>
+                        <select id="boost-ex-select"></select>
+
+                        <!-- Параметры расчёта: текущий вес снаряда и цель -->
+                        <div class="boost-calc-grid">
+                            <div class="input-box">
+                                <label for="boost-cur-val" id="boost-cur-lbl">Сейчас беру (кг)</label>
+                                <input type="number" id="boost-cur-val" step="0.5" min="1" value="80">
+                            </div>
+                            <div class="input-box">
+                                <label for="boost-target-val" id="boost-target-lbl">Цель прокачать до (кг)</label>
+                                <input type="number" id="boost-target-val" step="0.5" min="1" value="90">
+                            </div>
+                            <div class="input-box" style="display:flex;align-items:flex-end;">
+                                <button type="button" class="btn-purple" id="boost-recalc-btn" style="width:100%;padding:11px;">Рассчитать план</button>
+                            </div>
+                        </div>
+
+                        <!-- Карточка соотношения с собственным весом -->
+                        <div id="boost-ratio-summary" class="boost-ratio-summary"></div>
+                    </div>
+
+                    <!-- Блок 1: Наглядная шкала — Как поднимался вес по твоим тренировкам -->
+                    <div class="card">
+                        <h2>📈 Как поднимался вес в этом упражнении</h2>
+                        <p class="muted" style="margin-bottom:12px;">Все зафиксированные ступени роста от первой тренировки до текущего рекорда</p>
+                        <div id="boost-climb-chart"></div>
+                    </div>
+
+                    <!-- Блок 2: Пошаговый 6-недельный план прокачки -->
+                    <div class="card">
+                        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;">
+                            <div>
+                                <h2>🗓️ Пошаговый план прокачки на 6 недель</h2>
+                                <p class="muted">Отмечай галочками выполненные недели — рабочие веса рассчитаны от твоих текущих показателей</p>
+                            </div>
+                        </div>
+                        <div id="boost-weeks-list" class="boost-weeks-list"></div>
+                    </div>
+
+                    <!-- Блок 3: Подсобка и акценты под твой вес -->
+                    <div class="card">
+                        <h2>🎯 За счёт каких мышц и подсобки пробить потолок</h2>
+                        <div id="boost-tips-box" class="boost-tips-box"></div>
+                    </div>
+                </section>
+
+                <!-- ============ 3. РАСПИСАНИЕ ============ -->
+                <section id="tab-schedule" class="tab-pane">
+                    <div class="card">
+                        <div class="row-between" style="margin-bottom:12px;flex-wrap:wrap;">
+                            <div>
+                                <h2>Расписание тренировок по дням</h2>
+                                <p class="muted">Готовый силовой сплит с предплечьями, базой и прессом. Нажми «Изменить», чтобы настроить любой день.</p>
+                            </div>
+                            <button type="button" class="btn-outline sm" id="reset-schedule-btn">Сбросить по умолчанию</button>
+                        </div>
+                        <div id="schedule-list" class="schedule-list"></div>
+                    </div>
+                </section>
+
+                <!-- ============ 4. КАЛЕНДАРЬ И СРАВНЕНИЕ ============ -->
+                <section id="tab-progress" class="tab-pane">
+                    <div class="card">
+                        <div class="row-between" style="margin-bottom:12px;">
+                            <button type="button" class="icon-btn" id="cal-prev">‹</button>
+                            <h2 id="cal-month-title" style="margin:0;text-transform:capitalize;">Декабрь 2026</h2>
+                            <button type="button" class="icon-btn" id="cal-next">›</button>
+                        </div>
+                        <div class="cal-weekdays">
+                            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                        </div>
+                        <div id="cal-grid" class="cal-grid"></div>
+                        <p class="muted" id="cal-summary-line" style="margin-top:10px;"></p>
+                    </div>
+
+                    <div class="card">
+                        <h2 id="cal-day-title">Тренировка за выбранный день</h2>
+                        <div id="cal-day-records"></div>
+                    </div>
+                </section>
+
+                <!-- ============ 5. ИТОГИ (НЕДЕЛЯ / МЕСЯЦ / ГОД + ТАБЛИЦА РОСТА ВЕСОВ + ПОДПИСЬ) ============ -->
+                <section id="tab-summary" class="tab-pane">
+                    <div class="card">
+                        <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                            <h2 style="margin:0;">🏆 Отчёт и итоги развития</h2>
+                            <div class="period-tabs" id="period-tabs">
+                                <button type="button" class="p-btn active" data-period="week">Неделя</button>
+                                <button type="button" class="p-btn" data-period="month">Месяц</button>
+                                <button type="button" class="p-btn" data-period="year">Год</button>
+                            </div>
+                        </div>
+
+                        <div class="period-nav">
+                            <button type="button" class="icon-btn" id="period-prev">‹</button>
+                            <strong id="period-label">—</strong>
+                            <button type="button" class="icon-btn" id="period-next">›</button>
+                        </div>
+
+                        <!-- Сводные плитки -->
+                        <div class="kpi-grid" id="summary-kpis"></div>
+
+                        <!-- Автоматический вывод по развитию -->
+                        <div class="verdict-box" id="summary-verdict"></div>
+
+                        <!-- Таблица возрастания весов -->
+                        <h3 class="sub-heading">Таблица возрастания весов</h3>
+                        <div class="table-wrap">
+                            <table class="growth-table">
+                                <thead>
+                                    <tr>
+                                        <th>Упражнение</th>
+                                        <th>Начальный вес</th>
+                                        <th>Лучший вес</th>
+                                        <th>Прирост</th>
+                                        <th>Сила к своему весу</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="growth-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Подпись под таблицей -->
+                        <div class="signature-block">
+                            <label for="period-note">✍️ Подпись и личный вывод под таблицей:</label>
+                            <textarea id="period-note" rows="2" placeholder="Например: План выполнен, жим 80 кг при собственном весе 60 кг взят уверенно. Подпись: Миша"></textarea>
+                            <div class="row-between" style="margin-top:8px;">
+                                <span class="muted" id="note-status">Подпись привязана к выбранному периоду</span>
+                                <button type="button" class="btn-soft" id="save-note-btn">Сохранить подпись</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Нижняя мобильная навигация -->
+    <nav class="bottom-nav">
+        <button type="button" class="bnav-btn active" data-tab="home"><span>🏠</span>Главная</button>
+        <button type="button" class="bnav-btn" data-tab="workout"><span>💪</span>Тренировка</button>
+        <button type="button" class="bnav-btn" data-tab="boost"><span>🚀</span>Прокачка</button>
+        <button type="button" class="bnav-btn" data-tab="schedule"><span>📅</span>План</button>
+        <button type="button" class="bnav-btn" data-tab="progress"><span>📈</span>Календарь</button>
+        <button type="button" class="bnav-btn" data-tab="summary"><span>🏆</span>Итоги</button>
+    </nav>
+
+    <!-- Модальное окно: Профиль, аватар спортсмена и вес тела -->
+    <div class="modal hidden" id="bw-modal">
+        <div class="modal-card">
+            <div class="row-between" style="margin-bottom:12px;">
+                <h2>👤 Профиль и свой вес</h2>
+                <button type="button" class="close-btn" data-close="bw-modal">✕</button>
+            </div>
+
+            <label class="field-lbl">Аватарка реального спортсмена (или загрузи своё фото)</label>
+            <div class="avatar-picker" id="avatar-picker">
+                <button type="button" class="av-choice active" data-av="https://commons.wikimedia.org/wiki/Special:FilePath/Arnold_Schwarzenegger_1974.jpg?width=256" title="Арнольд Шварценеггер">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Arnold_Schwarzenegger_1974.jpg?width=256" alt="Шварценеггер">
+                    <span>Арнольд</span>
+                </button>
+                <button type="button" class="av-choice" data-av="https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_Ali_NYWTS.jpg?width=256" title="Мухаммед Али">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_Ali_NYWTS.jpg?width=256" alt="Мухаммед Али">
+                    <span>М. Али</span>
+                </button>
+                <button type="button" class="av-choice" data-av="https://commons.wikimedia.org/wiki/Special:FilePath/Mike_Tyson_1986_press_photo.jpg?width=256" title="Майк Тайсон">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mike_Tyson_1986_press_photo.jpg?width=256" alt="Майк Тайсон">
+                    <span>Тайсон</span>
+                </button>
+                <label class="av-upload-btn" title="Загрузить своё фото с устройства">
+                    <input type="file" id="custom-avatar-file" accept="image/*" class="hidden">
+                    <span>📷 Своё фото</span>
+                </label>
+            </div>
+
+            <label class="field-lbl" for="bw-input" style="margin-top:14px;">⚖️ Твой собственный вес тела (кг)</label>
+            <p class="muted" style="margin-bottom:8px;">По нему автоматически считается сила в % (например, свой вес 60 кг, жим 80 кг = 133% — «Очень сильно»).</p>
+            <div class="inline-add">
+                <input type="number" id="bw-input" step="0.1" min="25" max="250" inputmode="decimal" placeholder="Например: 60">
+                <button type="button" class="btn-purple" id="bw-save-btn">Сохранить</button>
+            </div>
+            <div id="bw-history-list" style="margin-top:12px;"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Редактор дня расписания -->
+    <div class="modal hidden" id="day-modal">
+        <div class="modal-card">
+            <div class="row-between" style="margin-bottom:12px;">
+                <h2 id="dm-title">Настройка дня</h2>
+                <button type="button" class="close-btn" data-close="day-modal">✕</button>
+            </div>
+            <label class="field-lbl" for="dm-name">Название тренировки</label>
+            <input type="text" id="dm-name" style="margin-bottom:10px;">
+            <label class="check-row"><input type="checkbox" id="dm-rest"> День отдыха</label>
+
+            <label class="field-lbl" style="margin-top:10px;">Упражнения дня (подходы × повторения)</label>
+            <div id="dm-items"></div>
+
+            <div class="inline-add" style="margin-top:10px;">
+                <select id="dm-add-select"></select>
+                <button type="button" class="btn-soft" id="dm-add-btn">+ Добавить</button>
+            </div>
+
+            <button type="button" class="btn-purple full" id="dm-save-btn" style="margin-top:14px;">Сохранить план</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
